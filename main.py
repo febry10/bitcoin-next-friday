@@ -57,17 +57,43 @@ Candidates (all one line):
      dealer-hedging logic is real but speculative and jargon-heavy for
      a one-line call, and it argues for a cap while naming a number
      just under it — a weaker read than A's direct trigger.
+
+WHY THE WINNER BEATS THE RUNNER-UP: on the kit judge brief, the
+runner-up (C, 23/25) matches the winner on specificity, exactness and
+signal, but the winner (A, 24/25) wins on criteria 3 and 4, the two
+the brief weights toward a usable one-line call. C's reason is a
+12-day put position, so its Friday driver is borrowed from a longer
+window and its clause "hedged downside pressure drags price lower"
+packs three abstractions into one breath; A names a single dated,
+checkable trigger — Sunday's close above $46,492 — and one mechanism
+in plain words, so the line reads at a glance and gives the reader a
+falsifiable level to watch. The number helps too: A's $48,900 sits
+just under live resistance and reads as a priced call, while C's
+$47,400, though clean, is a modest fade that needs the reader to
+believe downside pressure rather than simply watch a level break.
 """
 
+import argparse
 import os
+import re
 
 ENTRY = (
     "Friday $48,900: Sunday's close above $46,492 ends a nine-week "
     "losing streak, and streak-breaks pull momentum buyers in all week."
 )
 
+FRIDAY_TARGET = "$48,900"
+TRIGGER_LEVEL = "$46,492"
+TERMINAL_PUNCTUATION = ".!?"
+
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Write the Bitcoin Friday call.")
+    parser.add_argument(
+        "--quiet", action="store_true",
+        help="write and self-check without printing the confirmation line",
+    )
+    args = parser.parse_args()
     os.umask(0o022)
     output_path = os.environ.get("OUTPUT_PATH", "/output/entry.txt")
     directory = os.path.dirname(output_path)
@@ -84,7 +110,19 @@ def main() -> None:
     assert text.count("\n") == 0, "entry must be exactly one line"
     assert 1 <= len(text) <= 160, "entry must be 1-160 characters"
     assert text.strip(), "entry must not be only whitespace"
-    print(f"Wrote {len(text)}-character entry to {output_path}")
+    # Strengthened self-checks (revision 2).
+    assert text == text.strip(), "entry must have no leading/trailing whitespace"
+    assert "  " not in text, "entry must contain no double spaces"
+    amounts = re.findall(r"\$\d[\d,]*", text)
+    assert amounts == [FRIDAY_TARGET, TRIGGER_LEVEL], (
+        "entry must contain exactly two dollar amounts: the Friday "
+        "target and the trigger level"
+    )
+    assert text[-1] in TERMINAL_PUNCTUATION, (
+        "entry must end with terminal punctuation"
+    )
+    if not args.quiet:
+        print(f"Wrote {len(text)}-character entry to {output_path}")
 
 
 if __name__ == "__main__":

@@ -12,6 +12,7 @@ A make.fun entry: one sharp line calling Bitcoin's USD price for Friday 2026-12-
 
 ```bash
 python3 main.py
+python3 main.py --quiet  # same write + self-check, no confirmation line
 ```
 
 Writes the call to `OUTPUT_PATH` (default `/output/entry.txt`), then reads it back and self-checks it: exactly one line, 1–160 characters, valid UTF-8.
